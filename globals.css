@@ -1,0 +1,27 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./app/**/*.{js,jsx}",
+    "./components/**/*.{js,jsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        ink: "#0B0B0C",
+        cream: "#F4EFE4",
+        gold: "#C6A15B",
+        "gold-bright": "#E4C077",
+        slate: "#9A978D",
+        line: "#232224",
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "serif"],
+        sans: ["var(--font-sans)", "sans-serif"],
+      },
+      letterSpacing: {
+        widest2: "0.22em",
+      },
+    },
+  },
+  plugins: [],
+};

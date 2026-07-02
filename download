@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+
+// Basic email format check — good enough to catch typos without being strict.
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export async function POST(request) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
+  }
+
+  const { name, email, phone, message } = body || {};
+
+  if (!name || !email || !message) {
+    return NextResponse.json(
+      { error: "Name, email, and message are required." },
+      { status: 400 }
+    );
+  }
+
+  if (!isValidEmail(email)) {
+    return NextResponse.json(
+      { error: "Please provide a valid email address." },
+      { status: 400 }
+    );
+  }
+
+  const lead = {
+    name: String(name).slice(0, 200),
+    email: String(email).slice(0, 200),
+    phone: phone ? String(phone).slice(0, 40) : "",
+    message: String(message).slice(0, 5000),
+    receivedAt: new Date().toISOString(),
+  };
+
+  // --- Wire this up to a real destination ---
+  // Vercel's filesystem is read-only/ephemeral in production, so leads
+  // can't be saved to a local file. Send them somewhere durable instead:
+  //
+  // 1) Email via Resend (https://resend.com):
+  //      const resend = new Resend(process.env.RESEND_API_KEY);
+  //      await resend.emails.send({
+  //        from: "GoldNexMedia <leads@goldnexmedia.com>",
+  //        to: "hello@goldnexmedia.com",
+  //        subject: `New enquiry from ${lead.name}`,
+  //        text: JSON.stringify(lead, null, 2),
+  //      });
+  //
+  // 2) Or forward to a Google Sheet / CRM / Slack webhook using fetch().
+  //
+  // Add the relevant API key as an Environment Variable in the Vercel
+  // project settings (never commit real keys to the repo).
+
+  console.log("New GoldNexMedia lead:", lead);
+
+  return NextResponse.json({ success: true, message: "Message received." });
+}
